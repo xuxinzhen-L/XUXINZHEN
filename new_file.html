@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>温馨提示</title>
+    <style>
+        .popup{
+            position: fixed;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            font-family: "Microsoft YaHei", sans-serif;
+            max-width: 280px;
+            text-align: center;
+            z-index: 9999;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            color: #333;
+            /* 漂浮动画：可调整translateY数值控制幅度 */
+            animation: float 6s ease-in-out infinite;
+            cursor: pointer; /* 鼠标悬浮变指针，提示可点击 */
+            user-select: none; /* 禁止选中文字 */
+        }
+        .popup.show{
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* 漂浮动画：-20px~0px为上下幅度，数值越大漂浮越明显 */
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(1.5deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        /* 点击时轻微缩放反馈 */
+        .popup:active{
+            transform: scale(0.95);
+        }
+        body{
+            background-color: #000;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+<script>
+    const messages =[
+        // 活泼元气风
+        "哇！你今天的状态也太在线了吧～",
+        "解锁新成就的你，简直闪闪发光！",
+        "执行力拉满！不愧是你呀～",
+        "也太会了吧！做什么都又快又好",
+        "今日份小超人非你莫属，超棒的！",
+        "你的能量值已经满格啦，冲呀！",
+        "连小细节都拿捏住，也太厉害啦",
+        "自带光芒的你，走到哪都亮眼",
+        "这波操作太秀了，必须给你点个赞",
+        "每天都在进步的你，太让人惊喜啦",
+        
+        // 温柔治愈风
+        "你慢慢来，时间会给你最好的答案",
+        "你的温柔里，藏着最强大的力量",
+        "不用急着追赶别人，你有自己的节奏",
+        "你值得被全世界温柔以待呀",
+        "哪怕只是小进步，也是超棒的成长",
+        "累了就歇歇，你已经做得很好了",
+        "你的存在，本身就是一件美好的事",
+        "温柔又坚定的你，真的很迷人",
+        "你身上的柔软，总能温暖身边人",
+        "慢慢来，你想要的都会慢慢实现",
+        
+        // 坚定有力风
+        "你骨子里的韧劲，无人能及",
+        "你的努力，终会开花结果",
+        "不畏艰难的你，终将闪闪发光",
+        "你有直面挑战的勇气，太了不起",
+        "每一次坚持，都在靠近更好的自己",
+        "你的潜力，远比你想象中更大",
+        "坚定前行的你，自带光芒万丈",
+        "不辜负自己，就是最好的模样",
+        "你正在创造属于自己的精彩",
+        "你的决心和毅力，终将所向披靡",
+        
+        // 细节夸赞风
+        "你认真倾听的样子，真的很有魅力",
+        "做事有条理的你，太让人放心了",
+        "你的共情力真强，总能懂别人的心意",
+        "说话温柔又有分寸，太加分啦",
+        "愿意分享的你，真的很慷慨",
+        "你的审美绝了，眼光太好啦",
+        "解决问题的思路超清晰，太靠谱",
+        "懂得感恩的你，运气一定不会差",
+        "对待朋友真诚又热心，值得深交",
+        "哪怕小事也全力以赴，太优秀了"
+    ]
+    const popupBgColors = [
+        "#E9ECEF","#DEE2E6","#D1D5DB","#C5C6C7",
+        "#E5E7EB","#F3F4F6","#E2E8E0","#D7E3FC",
+        "#D1FAE5","#FEF3C7","#FECACA","#F3E8FF",
+        "#FFE5EC","#FFDDAF","#C8E6C9","#BBDEFB"
+    ]
+    let popupCount = 0;
+    const maxPopups = 50;
+
+    function createPopup(){
+        if (popupCount >= maxPopups) return;
+        const msg = messages[Math.floor(Math.random() * messages.length)];
+        const popupBgColor = popupBgColors[Math.floor(Math.random() * popupBgColors.length)];
+        const fontSize = Math.floor(Math.random() * 6) + 14;
+        const popup = document.createElement("div");
+        popupCount++;
+        popup.className = "popup";
+        popup.style.backgroundColor = popupBgColor;
+        popup.style.fontSize = fontSize + "px";
+        popup.textContent = msg;
+        // 漂浮速度：4-8秒/周期，数值越小漂浮越快
+        popup.style.animationDuration = (Math.random() * 4 + 4) + "s";
+        popup.style.animationDelay = (Math.random() * 2) + "s";
+
+        const screenWidth = window.innerWidth;
+        const screenHeight = window.innerHeight;
+        const x = Math.floor(Math.random() * (screenWidth - 300)) + 10;
+        const y = Math.floor(Math.random() * (screenHeight - 120)) + 10;
+        popup.style.left = x + "px";
+        popup.style.top = y + "px";
+
+        // 点击弹窗立即消失
+        popup.onclick = function(){
+            popup.classList.remove("show");
+            setTimeout(() =>{
+                document.body.removeChild(popup);
+                popupCount--;
+                createPopup(); // 消失后补新弹窗
+            }, 300);
+        }
+
+        document.body.appendChild(popup);
+        setTimeout(() => {
+            popup.classList.add("show");
+        }, 10);
+        // 自动消失时间（3-6秒）
+        const showTime = Math.random() * 3000 + 3000;
+        setTimeout(() => {
+            if (document.body.contains(popup)){ // 避免重复删除
+                popup.classList.remove("show");
+                setTimeout(() =>{
+                    document.body.removeChild(popup);
+                    popupCount--;
+                    createPopup();
+                }, 500);
+            }
+        }, showTime);
+    }
+    function startPopup(){
+        for(let i = 0; i < 15; i++){
+            createPopup();
+        }
+        setInterval(() => {
+            createPopup();
+        }, 1000);
+    }
+    window.onload = startPopup;
+</script>
+</body>
+</html>
